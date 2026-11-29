@@ -69,7 +69,9 @@ button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer
 #tGoal{position:relative;margin-top:2.4svh;font-size:14px;line-height:1.5;color:#22272b;background:rgba(251,250,246,.8);padding:6px 14px;border-radius:6px;text-align:center}
 #tGoal b{color:var(--red)}
 #tMouths svg{width:46px;height:34px}
-#bStart{position:relative;margin-top:3svh;min-width:220px;height:58px;padding:0 28px;border-radius:30px;background:var(--mint);color:#fff;font-size:20px;font-weight:700;letter-spacing:.12em;box-shadow:0 5px 0 var(--mint-dk)}
+.stRow{position:relative;display:flex;align-items:center;gap:12px;margin-top:3svh}
+.qBtn{flex:none;width:56px;height:56px;border-radius:50%;background:rgba(251,250,246,.85);color:var(--mint-dk);border:2px solid var(--mint);font-size:26px;font-weight:700}
+#bStart{position:relative;min-width:220px;height:58px;padding:0 28px;border-radius:30px;background:var(--mint);color:#fff;font-size:20px;font-weight:700;letter-spacing:.12em;box-shadow:0 5px 0 var(--mint-dk)}
 #bStart:active{transform:translateY(3px);box-shadow:0 2px 0 var(--mint-dk)}
 .small{position:relative;display:flex;gap:6px;margin-top:3svh}
 .small button{min-height:44px;padding:0 14px;font-size:15px;color:var(--ink);background:rgba(251,250,246,.72);border-radius:6px}
@@ -202,6 +204,9 @@ html.tm-adlift #rBtns{margin-top:6px;gap:6px}
 html.tm-adlift #bAgain{height:40px}
 html.tm-adlift #rBtns #bPost{width:40px;height:40px;min-height:40px}
 html.tm-adlift #rBtns .s{min-height:34px}
+/* 背の低い画面（X のアプリの中など）: スタート画面の広告の場所を空ける */
+@media (max-height:720px){#vTitle .card{margin-top:0;padding:10px 14px 10px}.card .top{margin-bottom:6px;padding-bottom:5px}.card h1{font-size:24px}.card .sub{margin-top:4px;font-size:12px}#tMouths{display:none}.card .row{margin-top:6px}.card .appt{width:48px;height:48px;font-size:13px}#tGoal{margin-top:8px;padding:4px 12px;font-size:13px}.stRow{margin-top:8px}#bStart{margin-top:0;height:48px}.qBtn{width:48px;height:48px;font-size:22px}.small{margin-top:6px}.small button{min-height:36px}}
+@media (max-height:640px){.card .row b{display:none}.card .row{position:absolute;right:10px;bottom:8px;margin:0}.card .appt{width:40px;height:40px;font-size:11px;border-width:1.5px}.card h1{font-size:22px}.card .sub{padding-right:46px}#tGoal{margin-top:12px}#tmStartAd{margin-bottom:6px!important}}
 </style>
 </head>
 <body>
@@ -240,8 +245,8 @@ html.tm-adlift #rBtns .s{min-height:34px}
     <div class="row"><b data-t="patient"></b><span class="appt" id="appt"></span></div>
   </div>
   <p id="tGoal"></p>
-  <button id="bStart" data-t="start"></button>
-  <div class="small"><button id="bHow" data-t="how"></button><button id="bLang" data-t="lang"></button><button id="bSnd"></button></div>
+  <div class="stRow"><button id="bStart" data-t="start"></button><button id="bHow" class="qBtn" aria-label="遊び方">?</button></div>
+  <div class="small"><button id="bLang" data-t="lang"></button><button id="bSnd"></button></div>
 </main>
 
 <main id="vHow" class="view" hidden>
@@ -325,7 +330,7 @@ html.tm-adlift #rBtns .s{min-height:34px}
 <script src="tm.js?v=4" data-game="dentist-hand"></script>
 <script src="sfx.js?v=4"></script>
 <script src="data.js?v=5"></script>
-<script src="game.js?v=8"></script>
+<script src="game.js?v=9"></script>
 <script src="support.js?v=9" data-ja="歯ブラシ" data-en="a toothbrush"></script>
 </body>
 </html>
