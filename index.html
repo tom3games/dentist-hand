@@ -28,11 +28,11 @@
   --ink:#22272b;--sub:#5d6467;--paper:#fbfaf6;--paper2:#efe9dc;--mint:#3d8f86;--mint-dk:#245e58;--red:#c8322b;--ceil:#e9e4da;
   --ui:"BIZ UDPGothic","Hiragino Sans","Yu Gothic",sans-serif;--hand:"Klee One","Hiragino Mincho ProN",serif;
 }
-html{background:#d9d3c6;touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body{font-family:var(--ui);color:var(--ink);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overflow:hidden;height:100svh}
+html{height:100%;background:#d9d3c6;touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{font-family:var(--ui);color:var(--ink);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overflow:hidden;height:100%}
 button,canvas,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer}
-.view{position:fixed;inset:0;height:100svh;overflow:hidden}
+.view{position:fixed;inset:0;overflow:hidden}
 #boot-err{position:fixed;inset:auto 8px 8px 8px;z-index:99;background:#fff;color:#b00;font:12px/1.4 monospace;white-space:pre-wrap;padding:10px;border-radius:8px}
 
 /* ---------- ロード画面: 同意書がプリンターから出てきてハンコが押される ---------- */
@@ -330,7 +330,7 @@ html.tm-adlift #rBtns .s{min-height:34px}
 <script src="tm.js?v=4" data-game="dentist-hand"></script>
 <script src="sfx.js?v=4"></script>
 <script src="data.js?v=5"></script>
-<script src="game.js?v=9"></script>
+<script src="game.js?v=10"></script>
 <script src="support.js?v=9" data-ja="歯ブラシ" data-en="a toothbrush"></script>
 </body>
 </html>
