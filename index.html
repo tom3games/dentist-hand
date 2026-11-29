@@ -184,11 +184,13 @@ button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer
 #rBtns .s{min-height:40px;padding:0 12px;font-size:13.5px;background:rgba(251,250,246,.75);border-radius:6px}
 .homeBtn{position:absolute;left:max(10px,env(safe-area-inset-left));top:max(8px,env(safe-area-inset-top));z-index:8;width:44px;height:44px;border-radius:50%;background:rgba(251,250,246,.75);color:#3a4448;display:flex;align-items:center;justify-content:center}
 .homeBtn svg{width:22px;height:22px;fill:currentColor}
+#rBtns #bPost{width:48px;height:48px;min-height:48px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:10px}
+#bPost svg{width:22px;height:22px;fill:#3a4448}
 #rMsg{position:absolute;left:50%;top:40%;transform:translateX(-50%);background:rgba(34,39,43,.9);color:#fff;padding:8px 14px;border-radius:6px;font-size:14px;pointer-events:none}
 @media (max-height:700px){
   .card{padding:12px 14px 14px}.card h1{font-size:28px}#bStart{margin-top:3svh;height:52px}.small{margin-top:2svh}#tMouths{margin-top:6px}
   .sheet{padding:12px 14px 8px}.sheet li{padding:1px 0;min-height:34px}.sheet li i,.sheet li i svg{height:24px}.sheet .who img{width:32px;height:32px}.sheet h2{font-size:18px;padding-bottom:4px}.sheet li span{font-size:15px}.sheet .who{margin-top:4px}.howBtns{margin-top:8px}.foot{margin-top:4px}
-  #bAgain{height:44px}#rBtns .s{min-height:38px}
+  #bAgain{height:44px}#rBtns .s{min-height:38px}#rBtns #bPost{width:44px;height:44px;min-height:44px}
   .say{font-size:16px}#bibBar{height:calc(110px + calc(env(safe-area-inset-bottom) + var(--inapp-bot,0px)));padding-top:10px}.mb svg{width:62px;height:46px}#psay{bottom:calc(120px + calc(env(safe-area-inset-bottom) + var(--inapp-bot,0px)))}
   #vPlay{--py:47%;--ph:min(21vw,110px)}#hand{bottom:50px}#bigHk{transform-origin:center}#feet{width:20%;bottom:calc(100px + calc(env(safe-area-inset-bottom) + var(--inapp-bot,0px)))}
 }
@@ -198,6 +200,7 @@ html.tm-adlift #vResult{padding-top:6px;padding-bottom:calc(env(safe-area-inset-
 html.tm-adlift #karte{width:auto!important;height:auto!important;max-width:100%;max-height:100%}
 html.tm-adlift #rBtns{margin-top:6px;gap:6px}
 html.tm-adlift #bAgain{height:40px}
+html.tm-adlift #rBtns #bPost{width:40px;height:40px;min-height:40px}
 html.tm-adlift #rBtns .s{min-height:34px}
 </style>
 </head>
@@ -289,7 +292,7 @@ html.tm-adlift #rBtns .s{min-height:34px}
 
 <main id="vResult" class="view" hidden>
   <div id="kWrap"><canvas id="karte" width="900" height="1200"></canvas></div>
-  <div id="rBtns"><button id="bAgain" data-t="again"></button><button class="s" id="bPost" data-t="post"></button></div>
+  <div id="rBtns"><button id="bAgain" data-t="again"></button><button class="s" id="bPost" aria-label="Xでポスト"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.3L5.3 21H2.2l7.2-8.3L1.8 3h6.4l4.4 5.8zm-1.1 16.2h1.7L7.3 4.7H5.5z"/></svg></button></div>
   <button id="bTitle" class="homeBtn" aria-label="タイトルへ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></button>
   <div id="rMsg" hidden></div>
 </main>
@@ -322,7 +325,7 @@ html.tm-adlift #rBtns .s{min-height:34px}
 <script src="tm.js?v=4" data-game="dentist-hand"></script>
 <script src="sfx.js?v=4"></script>
 <script src="data.js?v=5"></script>
-<script src="game.js?v=7"></script>
+<script src="game.js?v=8"></script>
 <script src="support.js?v=9" data-ja="歯ブラシ" data-en="a toothbrush"></script>
 </body>
 </html>

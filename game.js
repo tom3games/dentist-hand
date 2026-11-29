@@ -376,7 +376,7 @@ function goalLine() {
 function applyLang() {
   document.documentElement.lang = lang
   document.querySelectorAll('[data-t]').forEach(el => { const v = T(el.dataset.t); if (typeof v === 'string') el.textContent = v })
-  $('#bTitle').setAttribute('aria-label', T('toTitle'))
+  $('#bTitle').setAttribute('aria-label', T('toTitle')); $('#bPost').setAttribute('aria-label', T('post'))
   const icons = [null, null, 'aga', 'nn', 'oga', 'ea', null]
   $('#howList').innerHTML = T('howRows').map(([a, b], i) => `<li><i>${icons[i] ? mouthSvg(icons[i]) : ''}</i><div><b>${a}</b><span>${b}</span></div></li>`).join('')
   $('#howWho').innerHTML = T('howWho')

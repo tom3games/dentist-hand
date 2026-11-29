@@ -209,14 +209,13 @@ await t('何もしない通し: 全部に同意して称号「沈黙の契約王
   await p.screenshot({ path: ROOT + '/shots/v-nothing-result.png' })
   expect(r.view && r.n === r.A && r.A === 9 && r.key === 'silent' && f.over.length === 0, { r, f }); return r
 })
-await t('結果: 同意書が描けていて、保存・Xでポスト（文に件数と称号とハッシュタグ）・支援リンク', async () => {
+await t('結果: 同意書が描けていて、Xでポスト（文に件数と称号とハッシュタグ）・支援リンク', async () => {
   const v = await variance(p, '#karte')
   const post = await p.evaluate(() => decodeURIComponent(dh.postUrl()))
-  const dl = p.waitForEvent('download', { timeout: 4000 }).catch(() => null)
-  await p.click('#bSave'); const d = await dl
+  const noSave = !(await p.$('#bSave'))
   const sup = await p.evaluate(() => !!document.querySelector('#tmSupport'))
   const zk = await p.evaluate(() => [dh.result.sev, dh.result.zk, dh.result.zkTotal, document.querySelector('#tGoal').textContent])
-  expect(zk[0] > 0 && zk[1] >= 9 && zk[2] === 61 && /図鑑/.test(zk[3]) && /ひどさ\d+点/.test(post) && v > 400 && /9件に同意/.test(post) && /沈黙の契約王/.test(post) && /#口を開けたまま同意しました/.test(post) && /tom3games\.github\.io\/dentist-hand/.test(post) && d && sup, { v, post, d: !!d, sup }); return { v, file: d && d.suggestedFilename() }
+  expect(zk[0] > 0 && zk[1] >= 9 && zk[2] === 61 && /図鑑/.test(zk[3]) && /ひどさ\d+点/.test(post) && v > 400 && /9件に同意/.test(post) && /沈黙の契約王/.test(post) && /#口を開けたまま同意しました/.test(post) && /tom3games\.github\.io\/dentist-hand/.test(post) && noSave && sup, { v, post, noSave, sup }); return { v }
 })
 
 // ---- 本物の指（マウス）で口のボタンを押す
