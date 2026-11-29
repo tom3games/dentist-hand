@@ -376,6 +376,7 @@ function goalLine() {
 function applyLang() {
   document.documentElement.lang = lang
   document.querySelectorAll('[data-t]').forEach(el => { const v = T(el.dataset.t); if (typeof v === 'string') el.textContent = v })
+  $('#bTitle').setAttribute('aria-label', T('toTitle'))
   const icons = [null, null, 'aga', 'nn', 'oga', 'ea', null]
   $('#howList').innerHTML = T('howRows').map(([a, b], i) => `<li><i>${icons[i] ? mouthSvg(icons[i]) : ''}</i><div><b>${a}</b><span>${b}</span></div></li>`).join('')
   $('#howWho').innerHTML = T('howWho')
@@ -817,14 +818,6 @@ function drawForm(rows, showTitle, ts) {
   if (showTitle && R.zk != null) { g.textAlign = 'right'; g.fillStyle = '#5d6467'; g.fillText(`${T('zk')} ${R.zk}/${R.zkTotal}` + (R.zkNew ? `（${T('newN')}+${R.zkNew}）` : ''), W - 56, H - 46); g.textAlign = 'left' }
 }
 function toast(msg) { const m = $('#rMsg'); m.textContent = msg; m.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { m.hidden = true }, 1600) }
-$('#bSave').onclick = async () => {
-  drawForm(result.asks.length, true, 9)
-  const cv = $('#karte'); if (window.TM) TM.share('save')
-  const blob = await new Promise(ok => cv.toBlob(ok, 'image/png'))
-  const file = new File([blob], 'dentist-hand.png', { type: 'image/png' })
-  try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return } } catch (e) { if (e && e.name === 'AbortError') return }
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'dentist-hand.png'; document.body.appendChild(a); a.click(); a.remove(); toast(T('saved'))
-}
 const SHARE_URL = 'https://tom3games.github.io/dentist-hand/'
 function postUrl() { return 'https://x.com/intent/post?text=' + encodeURIComponent(T('shareText')(result)) + '&url=' + encodeURIComponent(SHARE_URL) }
 $('#bPost').onclick = () => { if (window.TM) TM.share('x'); window.open(postUrl(), '_blank', 'noopener') }

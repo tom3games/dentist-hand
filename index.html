@@ -182,6 +182,8 @@ button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer
 #rBtns{display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap;justify-content:center}
 #bAgain{min-width:132px;height:48px;padding:0 18px;border-radius:24px;background:var(--mint);color:#fff;font-size:17px;font-weight:700;box-shadow:0 4px 0 var(--mint-dk)}
 #rBtns .s{min-height:40px;padding:0 12px;font-size:13.5px;background:rgba(251,250,246,.75);border-radius:6px}
+.homeBtn{position:absolute;left:max(10px,env(safe-area-inset-left));top:max(8px,env(safe-area-inset-top));z-index:8;width:44px;height:44px;border-radius:50%;background:rgba(251,250,246,.75);color:#3a4448;display:flex;align-items:center;justify-content:center}
+.homeBtn svg{width:22px;height:22px;fill:currentColor}
 #rMsg{position:absolute;left:50%;top:40%;transform:translateX(-50%);background:rgba(34,39,43,.9);color:#fff;padding:8px 14px;border-radius:6px;font-size:14px;pointer-events:none}
 @media (max-height:700px){
   .card{padding:12px 14px 14px}.card h1{font-size:28px}#bStart{margin-top:3svh;height:52px}.small{margin-top:2svh}#tMouths{margin-top:6px}
@@ -287,7 +289,8 @@ html.tm-adlift #rBtns .s{min-height:34px}
 
 <main id="vResult" class="view" hidden>
   <div id="kWrap"><canvas id="karte" width="900" height="1200"></canvas></div>
-  <div id="rBtns"><button id="bAgain" data-t="again"></button><button class="s" id="bSave" data-t="save"></button><button class="s" id="bPost" data-t="post"></button><button class="s" id="bTitle" data-t="toTitle"></button></div>
+  <div id="rBtns"><button id="bAgain" data-t="again"></button><button class="s" id="bPost" data-t="post"></button></div>
+  <button id="bTitle" class="homeBtn" aria-label="タイトルへ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></button>
   <div id="rMsg" hidden></div>
 </main>
 
@@ -319,7 +322,7 @@ html.tm-adlift #rBtns .s{min-height:34px}
 <script src="tm.js?v=4" data-game="dentist-hand"></script>
 <script src="sfx.js?v=4"></script>
 <script src="data.js?v=5"></script>
-<script src="game.js?v=6"></script>
+<script src="game.js?v=7"></script>
 <script src="support.js?v=9" data-ja="歯ブラシ" data-en="a toothbrush"></script>
 </body>
 </html>
