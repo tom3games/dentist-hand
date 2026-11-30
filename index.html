@@ -208,6 +208,15 @@ html.tm-adlift #rBtns .s{min-height:34px}
 /* 背の低い画面（X のアプリの中など）: スタート画面の広告の場所を空ける */
 @media (max-height:720px){#vTitle .card{margin-top:0;padding:10px 14px 10px}.card .top{margin-bottom:6px;padding-bottom:5px}.card h1{font-size:24px}.card .sub{margin-top:4px;font-size:12px}#tMouths{display:none}.card .row{margin-top:6px}.card .appt{width:48px;height:48px;font-size:13px}#tGoal{margin-top:8px;padding:4px 12px;font-size:13px}.stRow{margin-top:8px}#bStart{margin-top:0;height:48px}.qBtn{width:48px;height:48px;font-size:22px}.small{margin-top:6px}.small button{min-height:36px}}
 @media (max-height:640px){.card .row b{display:none}.card .row{position:absolute;right:10px;bottom:8px;margin:0}.card .appt{width:40px;height:40px;font-size:11px;border-width:1.5px}.card h1{font-size:22px}.card .sub{padding-right:46px}#tGoal{margin-top:12px}#tmStartAd{margin-bottom:6px!important}}
+/* X のアプリの中など背の低い画面: スタート画面の広告の場所を空ける */
+@media (max-height:600px) and (orientation:portrait){
+#vTitle .ceil{inset:0;left:0;top:0;width:auto;aspect-ratio:auto;transform:none}
+#vTitle{padding-top:max(10px,env(safe-area-inset-top));padding-bottom:max(10px,calc(env(safe-area-inset-bottom) + var(--inapp-bot,0px)))}
+#vTitle .card{padding:8px 12px 8px}.card .top{margin-bottom:4px;padding-bottom:3px}.card h1{font-size:20px;line-height:1.2}.card .sub{margin-top:2px;font-size:11px}
+#tGoal{margin-top:6px;padding:3px 10px;font-size:12px;line-height:1.3}
+.stRow{margin-top:6px}#bStart{height:42px;font-size:18px}.qBtn{width:42px;height:42px;font-size:20px}
+.small{margin-top:4px}.small button{min-height:32px;font-size:13px}
+}
 </style>
 </head>
 <body>
