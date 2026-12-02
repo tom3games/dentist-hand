@@ -11,7 +11,16 @@ const $ = s => document.querySelector(s)
 const DT = 1 / 60
 const REPLY_T = 3.8          // 返事を待つ秒数（質問を読む時間を含む）
 const PSAY_T = 1.2           // 自分の返事の吹き出し
-let lang = (() => { try { return localStorage.getItem('dh_lang') || (/^ja/i.test(navigator.language) ? 'ja' : 'en') } catch (e) { return 'ja' } })()
+// 言語: ?lang=ko|en|ja → 保存値 → 端末の言語（ja→ja、ko→ko、他は en）
+const LANGS = ['ja', 'en', 'ko'], LANG_LABEL = { ja: 'JA', en: 'EN', ko: '한국' }
+let lang = (() => {
+  const q = (new URLSearchParams(location.search).get('lang') || '').slice(0, 2)
+  if (LANGS.includes(q)) return q
+  try { const sv = localStorage.getItem('dh_lang'); if (LANGS.includes(sv)) return sv } catch (e) {}
+  const n = navigator.language || 'ja'
+  return /^ja/i.test(n) ? 'ja' : /^ko/i.test(n) ? 'ko' : 'en'
+})()
+const t3 = (ja, en, ko) => lang === 'ja' ? ja : lang === 'ko' ? ko : en
 const T = k => D.ui[lang][k]
 const readT = s => Math.max(1.3, 0.9 + 0.09 * s.replace(/\|/g, '').length * (lang === 'en' ? 0.55 : 1))
 
@@ -375,6 +384,9 @@ function goalLine() {
 }
 function applyLang() {
   document.documentElement.lang = lang
+  if (lang === 'ko' && document.fonts && document.fonts.load) ['400 30px "Gothic A1"', '700 30px "Gothic A1"'].forEach(f => document.fonts.load(f, '가').catch(() => {}))
+  $('#bLang').innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;margin-right:4px;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>' + LANG_LABEL[lang]
+  document.querySelectorAll('#langMenu [data-l]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.l === lang)))
   document.querySelectorAll('[data-t]').forEach(el => { const v = T(el.dataset.t); if (typeof v === 'string') el.textContent = v })
   $('#bHow').setAttribute('aria-label', T('how')); $('#bTitle').setAttribute('aria-label', T('toTitle')); $('#bPost').setAttribute('aria-label', T('post'))
   const icons = [null, null, 'aga', 'nn', 'oga', 'ea', null]
@@ -747,7 +759,7 @@ function hanko(g, x, y, rad, text, color, rot) {
 }
 function drawForm(rows, showTitle, ts) {
   const cv = $('#karte'), g = cv.getContext('2d'), W = cv.width, H = cv.height, R = result
-  const ui = '"BIZ UDPGothic","Hiragino Sans",sans-serif', hand = '"Klee One","Hiragino Mincho ProN",serif'
+  const ui = '"BIZ UDPGothic","Gothic A1","Hiragino Sans","Apple SD Gothic Neo",sans-serif', hand = '"Klee One","Gothic A1","Hiragino Mincho ProN","Apple SD Gothic Neo",serif'
   g.setTransform(1, 0, 0, 1, 0, 0)
   if (showTitle && ts < 0.4) { const k = (0.4 - ts) * 30; g.translate(Math.sin(ts * 90) * k, Math.cos(ts * 70) * k * 0.6) }
   g.fillStyle = '#d2cbbb'; g.fillRect(-40, -40, W + 80, H + 80)
@@ -790,7 +802,7 @@ function drawForm(rows, showTitle, ts) {
     let x = 56 + lw + 14 + nw + 10 + g.measureText(`${T('formOf')}${N}${T('formAsk')}`).width + 36
     g.fillStyle = '#5d6467'; g.fillText(T('sev'), x, by + 26); x += g.measureText(T('sev')).width + 12
     g.font = `600 56px ${hand}`; g.fillStyle = '#1f2a44'; g.fillText(String(R.sev), x, by + 32); x += g.measureText(String(R.sev)).width + 6
-    g.font = `400 26px ${ui}`; g.fillStyle = R.newBest ? '#c8322b' : '#5d6467'; g.fillText(T('pts') + (R.newBest ? (lang === 'ja' ? ' 最高記録' : ' best') : ''), x, by + 26)
+    g.font = `400 26px ${ui}`; g.fillStyle = R.newBest ? '#c8322b' : '#5d6467'; g.fillText(T('pts') + (R.newBest ? t3(' 最高記録', ' best', ' 최고 기록') : ''), x, by + 26)
   }
   // 担当の写真と最後の一言
   const py = by + 70
@@ -828,7 +840,11 @@ $('#bStart').onclick = () => { Snd.init(); Snd.play('ok', { vol: 0.5 }); startGa
 $('#bHow').onclick = () => { Snd.init(); show('vHow') }
 $('#bHowBack').onclick = () => show('vTitle')
 $('#bHowGo').onclick = () => { Snd.init(); Snd.play('ok', { vol: 0.5 }); startGame() }
-$('#bLang').onclick = () => { lang = lang === 'ja' ? 'en' : 'ja'; try { localStorage.setItem('dh_lang', lang) } catch (e) {} applyLang() }
+// 言語: ボタンで3つの一覧を開いて選ぶ。外を押すと閉じ、その1回は下に通さない
+const langMenu = open => { $('#langMenu').hidden = !open; $('#bLang').setAttribute('aria-expanded', String(open)) }
+$('#bLang').onclick = e => { e.stopPropagation(); langMenu($('#langMenu').hidden) }
+document.querySelectorAll('#langMenu [data-l]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); lang = b.dataset.l; try { localStorage.setItem('dh_lang', lang) } catch (e) {} langMenu(false); applyLang() }))
+document.addEventListener('click', e => { if ($('#langMenu').hidden || e.target.closest('#langMenu,#bLang')) return; langMenu(false); e.preventDefault(); e.stopPropagation() }, true)
 $('#bSnd').onclick = () => { Snd.init(); setMute(!muted) }
 $('#bMute').onclick = e => { e.stopPropagation(); Snd.init(); setMute(!muted) }
 document.addEventListener('visibilitychange', () => { if (document.hidden || document.visibilityState === 'hidden' || Snd.away) drillSound(1, 0, false); last = performance.now() })

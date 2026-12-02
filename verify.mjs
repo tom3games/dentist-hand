@@ -93,8 +93,8 @@ await t('台詞は2行まで・1行16字まで（日本語）。同意の紙も1
   expect(bad.length === 0, bad.join(' / ')); return { checked: 'ok' }
 })
 await t('English に切り替えると英語、戻すと日本語', async () => {
-  await p.click('#bLang'); const en = await p.evaluate(() => [document.querySelector('.card h1').textContent, document.querySelector('#bStart').textContent, document.querySelector('.mb b').textContent])
-  await p.click('#bLang'); const ja = await p.evaluate(() => [document.querySelector('#bStart').textContent, document.querySelector('.mb b').textContent])
+  await p.click('#bLang'); await p.click('#langMenu [data-l="en"]'); const en = await p.evaluate(() => [document.querySelector('.card h1').textContent, document.querySelector('#bStart').textContent, document.querySelector('.mb b').textContent])
+  await p.click('#bLang'); await p.click('#langMenu [data-l="ja"]'); const ja = await p.evaluate(() => [document.querySelector('#bStart').textContent, document.querySelector('.mb b').textContent])
   expect(/My Mouth Open/.test(en[0]) && en[1] === 'Check in' && en[2] === 'Aga' && ja[0] === '受付する' && ja[1] === 'あが', { en, ja }); return en
 })
 await t('遊び方（問診票）に口の形と作者名、プライバシーのリンク（38px以上）', async () => {
@@ -263,12 +263,12 @@ await t('通しで同時に出る文字は2つまで（吹き出し・返事・�
 })
 
 // ---- 3サイズ × 全画面が一画面に収まり、横にはみ出さない（日英）
-for (const lang of ['ja', 'en']) {
+for (const lang of ['ja', 'en', 'ko']) {
   for (const [w, h, name] of SIZES) {
     await t(`${lang} ${name} ${w}x${h}: タイトル・遊び方・診察中（物と同意の紙）・同意書が一画面`, async () => {
-      const q = await open(browser, { viewport: { width: w, height: h } }, { locale: lang === 'ja' ? 'ja-JP' : 'en-US' })
+      const q = await open(browser, { viewport: { width: w, height: h } }, { locale: lang === 'ja' ? 'ja-JP' : lang === 'ko' ? 'ko-KR' : 'en-US' })
       const bad = []
-      const check = async v => { const f = await fit(q), o = await overflow(q); if (f.over.length || o.sw > w || o.bad.length) bad.push({ v, f: f.over, o: o.bad, sw: o.sw }); await q.screenshot({ path: `${ROOT}/shots/fit-${name}-${lang}-${v}.png` }) }
+      const check = async v => { const f = await fit(q), o = await overflow(q); if (lang === 'ko') { const jt = (await q.evaluate(() => document.body.innerText)).match(/.{0,8}[ぁ-んァ-ヶ一-龠「」（）].{0,8}/g); if (jt) bad.push({ v, kana: jt.slice(0, 3) }) } if (f.over.length || o.sw > w || o.bad.length) bad.push({ v, f: f.over, o: o.bad, sw: o.sw }); await q.screenshot({ path: `${ROOT}/shots/fit-${name}-${lang}-${v}.png` }) }
       await check('title')
       await q.click('#bHow'); await check('how'); await q.click('#bHowBack')
       await q.evaluate(() => { dh.dbg.pause(true); dh.startGame({ seed: 3, tutorial: false, topics: ['ring', 'loan', 'sub'], events: ['phone'] }) })
@@ -281,6 +281,43 @@ for (const lang of ['ja', 'en']) {
   }
 }
 
+await t('韓国語: 台詞は2行まで・1行16字まで・辞書に抜けなし（かな・漢字が残らない）', async () => {
+  const q = await open(browser, {}, { locale: 'ko-KR' })
+  const r = await q.evaluate(() => {
+    const D = dh.D, out = [], miss = [], jp = /[ぁ-んァ-ヶ一-龠]/
+    let len = false
+    const chk = (s, src) => { if (typeof s !== 'string') return; if (jp.test(s)) miss.push(src + ':' + s); if (!len) return; const ls = s.split('|'); if (ls.length > 2 || ls.some(l => [...l].length > 16)) out.push(src + ':' + s) }
+    const walk = (o, src) => { if (typeof o === 'string') return chk(o, src); if (o && typeof o === 'object') for (const k in o) walk(o[k], src + '.' + k) }
+    walk(D.ui.ko, 'ui'); walk(D.bonus.ko, 'bonus'); walk(D.titles.ko, 'titles'); walk(D.names.ko, 'names')
+    len = true; walk(D.lines.ko, 'lines')
+    for (const x of D.topics.concat(D.events)) walk(x.ko, x.id)
+    return { out: out.slice(0, 6), miss: miss.slice(0, 6) }
+  })
+  await q.context().close()
+  expect(r.out.length === 0 && r.miss.length === 0, JSON.stringify(r))
+})
+await t('韓国語: ?lang=ko で韓国語・言語ボタンで3つから選べる・外を押すと閉じる・ko-KR の端末は韓国語・en は英語', async () => {
+  const q = await open(browser, { locale: 'ja-JP' }, {})
+  await q.goto(URL0 + '?lang=ko'); await q.waitForFunction(() => window.__dhReady)
+  const l0 = await q.evaluate(() => [document.documentElement.lang, document.querySelector('#bLang').textContent, document.querySelector('#bStart').textContent])
+  const seq = []
+  for (const l of ['ja', 'en', 'ko']) { await q.click('#bLang'); const o = await q.evaluate(() => !document.querySelector('#langMenu').hidden); await q.click(`#langMenu [data-l="${l}"]`); seq.push(await q.evaluate(() => document.documentElement.lang) + (o ? '' : '-menu-not-open')) }
+  await q.click('#bLang'); await q.click('#bStart'); const c = await q.evaluate(() => [document.querySelector('#langMenu').hidden, !document.querySelector('#vTitle').hidden])
+  await q.context().close()
+  const a = await open(browser, {}, { locale: 'ko-KR' }), b = await open(browser, {}, { locale: 'en-US' })
+  const r = [await a.evaluate(() => document.documentElement.lang), await b.evaluate(() => document.documentElement.lang)]; await a.context().close(); await b.context().close()
+  expect(l0[0] === 'ko' && l0[1] === '한국' && l0[2] === '접수하기' && seq.join() === 'ja,en,ko' && c[0] && c[1] && r.join() === 'ko,en', JSON.stringify([l0, seq, c, r]))
+})
+await t('韓国語: 通しで同意書まで・結果と支援リンクにかな・漢字が残らない', async () => {
+  const q = await open(browser, { viewport: { width: 360, height: 640 } }, { locale: 'ko-KR' })
+  await q.evaluate(() => { dh.dbg.pause(true); dh.startGame({ seed: 3, tutorial: false, topics: ['ring', 'loan', 'sub'], events: ['phone'] }) })
+  await q.evaluate(() => { for (let k = 0; k < 4; k++) { dh.dbg.toReply(); dh.reply('aga') } dh.dbg.finish() }); await q.waitForTimeout(4200)
+  const txt = await q.evaluate(() => document.body.innerText + ' ' + (document.querySelector('#tmSupport') ? document.querySelector('#tmSupport').innerText : ''))
+  const m = txt.match(/.{0,8}[ぁ-んァ-ヶ一-龠「」（）].{0,8}/g)
+  const share = await q.evaluate(() => { let got = ''; const o = window.open; window.open = x => { got = x }; document.querySelector('#bPost').click(); window.open = o; return decodeURIComponent(got) })
+  await q.screenshot({ path: ROOT + '/shots/ko-result.png' }); await q.context().close()
+  expect(!m && /동의/.test(share) && !/[ぁ-んァ-ヶ]/.test(share), JSON.stringify([m, share.slice(0, 120)]))
+})
 // ---- 初回のチュートリアル（本物のクリックで）
 await t('初回: 問いかけの札 → 最初の返事の窓で口のボタンを教える → 押すと返事になって消える。2回目は出ない', async () => {
   const q = await open(browser, {}, { tut: false })
@@ -319,6 +356,7 @@ await t('WebKit: 最後まで → 同意書が描ける', async () => {
   const ok = await wp.evaluate(() => window.__muteOk())
   expect(v > 400 && ok, { v, ok }); return v
 })
+await t('WebKit: 韓国語で通し・かな漢字が残らない', async () => { await wp.evaluate(() => dh.setLang('ko')); const m = (await wp.evaluate(() => document.body.innerText)).match(/.{0,8}[ぁ-んァ-ヶ一-龠「」（）].{0,8}/g); await wp.screenshot({ path: ROOT + '/shots/ko-webkit.png' }); expect(!m, JSON.stringify(m)) })
 await t('WebKit: 英語', async () => { await wp.evaluate(() => dh.setLang('en')); return wp.evaluate(() => document.querySelector('#bAgain').textContent === 'Again') })
 await t('WebKit: エラーなし', async () => { expect(wp.errs.length === 0, wp.errs.join('|')) })
 // ---- ページを離れた時の音（2026-11-11 横丁へ移っても BGM が鳴り続けた不具合の再発防止）

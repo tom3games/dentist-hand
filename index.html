@@ -20,7 +20,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M14 10c8-4 14 2 18 2s10-6 18-2c8 5 6 18 2 26-3 6-4 20-9 20-5 0-4-14-11-14s-6 14-11 14c-5 0-6-14-9-20-4-8-6-21 2-26z' fill='%23fbfaf6' stroke='%23234' stroke-width='4'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Klee+One:wght@600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Gothic+A1:wght@400;700;900&family=Klee+One:wght@600&display=swap" rel="stylesheet">
 <style>
 [hidden]{display:none!important}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -74,6 +74,15 @@ button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer
 #bStart{position:relative;min-width:220px;height:58px;padding:0 28px;border-radius:30px;background:var(--mint);color:#fff;font-size:20px;font-weight:700;letter-spacing:.12em;box-shadow:0 5px 0 var(--mint-dk)}
 #bStart:active{transform:translateY(3px);box-shadow:0 2px 0 var(--mint-dk)}
 .small{position:relative;display:flex;gap:6px;margin-top:3svh}
+/* 言語は押すと3つから選ぶ（2026-12-02）。韓国語は日本語フォントにハングルが無いので韓国語のフォントを先に */
+#bLang::after{content:'';display:inline-block;vertical-align:middle;margin-left:6px;border:4px solid transparent;border-top:5px solid currentColor;border-bottom:0;opacity:.8}
+#langMenu{position:absolute;left:0;top:calc(100% + 6px);z-index:200;display:flex;flex-direction:column;min-width:132px;background:#fbfaf6;color:#22272b;border:2px solid #22272b;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.3);overflow:hidden}
+#langMenu button{height:44px;padding:0 16px;text-align:left;font-weight:700;font-size:15px;background:none;border-radius:0;font-family:"BIZ UDPGothic","Hiragino Sans","Gothic A1","Apple SD Gothic Neo",sans-serif}
+#langMenu button+button{border-top:1px solid #d9d3c6}
+#langMenu button[aria-checked="true"]{color:#245e58;background:#e3f0ed}
+#langMenu button[aria-checked="true"]::before{content:'';display:inline-block;width:6px;height:6px;margin:0 10px 2px -6px;border-radius:50%;background:#245e58}
+:root:lang(ko){--ui:"Gothic A1","Apple SD Gothic Neo","Malgun Gothic",sans-serif;--hand:"Gothic A1","Apple SD Gothic Neo",sans-serif}
+:lang(ko) body{word-break:keep-all}
 .small button{min-height:44px;padding:0 14px;font-size:15px;color:var(--ink);background:rgba(251,250,246,.72);border-radius:6px}
 
 /* ---------- 遊び方: 問診票 ---------- */
@@ -256,7 +265,7 @@ html.tm-adlift #rBtns .s{min-height:34px}
   </div>
   <p id="tGoal"></p>
   <div class="stRow"><button id="bStart" data-t="start"></button><button id="bHow" class="qBtn" aria-label="遊び方">?</button></div>
-  <div class="small"><button id="bLang" data-t="lang"></button><button id="bSnd"></button></div>
+  <div class="small"><button id="bLang" aria-label="Language" aria-haspopup="true" aria-expanded="false">JA</button><div id="langMenu" role="menu" hidden><button role="menuitemradio" data-l="ja">日本語</button><button role="menuitemradio" data-l="en">English</button><button role="menuitemradio" data-l="ko">한국어</button></div><button id="bSnd"></button></div>
 </main>
 
 <main id="vHow" class="view" hidden>
@@ -337,10 +346,11 @@ html.tm-adlift #rBtns .s{min-height:34px}
   },6000);
 })();
 </script>
-<script src="tm.js?v=4" data-game="dentist-hand"></script>
-<script src="sfx.js?v=4"></script>
-<script src="data.js?v=5"></script>
-<script src="game.js?v=10"></script>
-<script src="support.js?v=9" data-ja="歯ブラシ" data-en="a toothbrush"></script>
+<script src="tm.js?v=11" data-game="dentist-hand"></script>
+<script src="sfx.js?v=11"></script>
+<script src="data.js?v=11"></script>
+<script src="ko.js?v=11"></script>
+<script src="game.js?v=11"></script>
+<script src="support.js?v=11" data-ja="歯ブラシ" data-en="a toothbrush" data-ko="칫솔"></script>
 </body>
 </html>
