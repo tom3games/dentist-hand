@@ -441,8 +441,8 @@ function cue(k) {
 
 // ---------------------------------------------------------------- 読み込み（本物の数で進む）
 const PROPS = ['p_invite', 'p_box', 'p_dog', 'p_bucket', 'p_mic', 'p_ring', 'p_form', 'p_hose', 'p_phone', 'p_omiai', 'p_mirrorball', 'p_cake', 'p_footseal', 'p_bib', 'p_mascot', 'p_armband', 'p_key', 'p_inkpad']
-const propUrl = k => k === 'drill' ? 'img/drill.webp?v=2' : `img/${k}.webp?v=3`
-const IMGS = ['bg', 'dentist_down', 'dentist_look', 'dentist_away', 'director_down', 'director_look', 'director_away', 'assistant_look', 'assistant_glare', 'assistant_away', 'hand_up', 'drill', 'feet_rest', 'feet_curl'].map(n => `img/${n}.webp?v=2`).concat(PROPS.map(propUrl))
+const propUrl = k => k === 'drill' ? 'img/drill.webp?v=13' : `img/${k}.webp?v=13`
+const IMGS = ['bg', 'dentist_down', 'dentist_look', 'dentist_away', 'director_down', 'director_look', 'director_away', 'assistant_look', 'assistant_glare', 'assistant_away', 'hand_up', 'drill', 'feet_rest', 'feet_curl'].map(n => `img/${n}.webp?v=13`).concat(PROPS.map(propUrl))
 const SNDS = Object.values(Snd.files).flat()
 const imgCache = {}
 function preload() {
@@ -743,7 +743,7 @@ function fitKarte() {
 }
 window.addEventListener('resize', () => { if (!$('#vResult').hidden) fitKarte() })
 function wrapText(g, text, x, y, maxW, lh, maxLines = 3) {
-  const chars = lang === 'ja' ? [...text] : text.split(' ').map((w, i, a) => i < a.length - 1 ? w + ' ' : w)
+  const chars = lang === 'ja' ? [...text] : text.replace(/ /g, ' \u0000').replace(/\u0000$/, '').split('\u0000')
   let line = '', yy = y, n = 0
   for (const ch of chars) { if (g.measureText(line + ch).width > maxW && line) { g.fillText(line, x, yy); line = ch.trimStart(); yy += lh; if (++n >= maxLines) return } else line += ch }
   if (line) g.fillText(line, x, yy)
@@ -806,7 +806,7 @@ function drawForm(rows, showTitle, ts) {
   }
   // 担当の写真と最後の一言
   const py = by + 70
-  const ph = imgCache['img/dentist_look.webp?v=2']
+  const ph = imgCache['img/dentist_look.webp?v=13']
   if (ph && ph.complete && ph.naturalWidth) { g.save(); g.beginPath(); g.arc(56 + 62, py + 62, 62, 0, 7); g.clip(); g.fillStyle = '#e7e1d4'; g.fillRect(56, py, 124, 124); g.drawImage(ph, 56 - 14, py + 2, 152, 152 * ph.naturalHeight / ph.naturalWidth); g.restore() }
   g.font = `400 22px ${ui}`; g.fillStyle = '#5d6467'; g.fillText(T('formLast'), 200, py + 26)
   if (showTitle) { g.font = `600 30px ${hand}`; g.fillStyle = '#1f2a44'; wrapText(g, R.last, 200, py + 68, W - 112 - 290 - 144, 40, 3) }
